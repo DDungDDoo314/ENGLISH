@@ -129,5 +129,15 @@ try{let u=voice=new SpeechSynthesisUtterance(current.en);u.lang='en-US';u.rate=d
 function reveal(){if(!current||$('#show').disabled)return;silence();$('#show').disabled=true;$('.core').insertAdjacentHTML('beforeend','<div class=senses>'+meanings(current.ko).map((s,i)=>'<div class=sense style="--lag:'+Math.min(i*90,450)+'ms">'+esc(s)+'</div>').join('')+'</div>');$('.stage').insertAdjacentHTML('beforeend','<div class=bar><div id=clock style="width:100%"></div></div>');schedule(nextCard,data.delay*1000)}
 function nextCard(){if(!current)return;if(held)hold(false);idx++;showCard()}
 window.addEventListener('blur',()=>hold(false))
+let spaceHeld=false
+window.addEventListener('keydown',e=>{
+ if(page!==2||d.open||e.isComposing||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.target.isContentEditable||e.target.closest?.('input,textarea,select'))return
+ const action={ArrowLeft:previous,ArrowRight:nextCard,ArrowDown:reveal,KeyF:favorite,Escape:()=>go(0),Space:()=>{if(current&&!held){spaceHeld=true;hold(true)}}}[e.code]
+ if(!action)return
+ e.preventDefault();e.stopPropagation()
+ if(!e.repeat&&(!held||e.code==='Escape'))action()
+},true)
+window.addEventListener('keyup',e=>{if(e.code==='Space'&&spaceHeld){spaceHeld=false;e.preventDefault();e.stopPropagation();hold(false)}},true)
+window.addEventListener('blur',()=>{spaceHeld=false})
 theme();go(0)
 </script></html>
